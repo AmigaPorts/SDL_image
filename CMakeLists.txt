@@ -56,11 +56,17 @@ include(CMakeDependentOption)
 include(CMakePackageConfigHelpers)
 include(GNUInstallDirs)
 
-option(CMAKE_POSITION_INDEPENDENT_CODE "Build static libraries with -fPIC" ON)
-option(BUILD_SHARED_LIBS "Build the library as a shared library" ON)
+set(SDL2IMAGE_SHARED_DEFAULT ON)
+if(CMAKE_SYSTEM_NAME MATCHES "^(WarpOS|AmigaOS3)" OR
+        (CMAKE_SYSTEM_NAME MATCHES "^Amiga(OS)?$" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^m68"))
+    set(SDL2IMAGE_SHARED_DEFAULT OFF)
+endif()
+
+option(CMAKE_POSITION_INDEPENDENT_CODE "Build static libraries with -fPIC" ${SDL2IMAGE_SHARED_DEFAULT})
+option(BUILD_SHARED_LIBS "Build the library as a shared library" ${SDL2IMAGE_SHARED_DEFAULT})
 
 cmake_dependent_option(SDL2IMAGE_INSTALL "Enable SDL2_image install target" ${SDL2IMAGE_ROOTPROJECT} "${sdl2image_install_enableable}" OFF)
-option(SDL2IMAGE_DEPS_SHARED "Load dependencies dynamically" ON)
+option(SDL2IMAGE_DEPS_SHARED "Load dependencies dynamically" ${SDL2IMAGE_SHARED_DEFAULT})
 option(SDL2IMAGE_VENDORED "Use vendored third-party libraries" ${vendored_default})
 
 option(SDL2IMAGE_STRICT "Fail when a dependency could not be found" OFF)
